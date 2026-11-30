@@ -1,13 +1,14 @@
 /**
  * About — developers, version (read from the Rust side), licence and acknowledgements.
  *
- * Only the Vidyasagar Academy website and e-mail open externally (the app's opener permission
- * allows nothing else); other resources are listed as plain addresses.
+ * Every address is a clickable link. The app's opener permission allows only the addresses listed
+ * in src-tauri/capabilities/default.json.
  */
 
 import { appInfo, errorText, openExternal } from "../api";
 import { h, toast, type Page } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { extLink } from "../ui/links";
 import { telegraphKey } from "../ui/telegraph-key";
 
 const RESOURCES = [
@@ -122,13 +123,19 @@ export default function aboutPage(): Page {
         "table",
         null,
         RESOURCES.map(([name, url]) =>
-          h(
-            "tr",
-            null,
-            h("td", null, name),
-            h("td", { class: "mono small", style: { userSelect: "text" } }, url),
-          ),
+          h("tr", null, h("td", null, name), h("td", { class: "mono small" }, extLink(url))),
         ),
+      ),
+    ),
+    h(
+      "section",
+      { class: "card" },
+      h("h3", null, "Contributors"),
+      h(
+        "p",
+        null,
+        h("strong", null, "Albert Hefner"),
+        " — careful, analytical testing of the Koch Ear Trainer. He found that the last character was cut off because Windows put the sound device to sleep, and he suggested the Replay button, clearing the answer when Play is pressed, and the Stop button with the Esc and Ctrl + Space keys.",
       ),
     ),
     h(

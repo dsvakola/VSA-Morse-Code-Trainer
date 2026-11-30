@@ -90,11 +90,21 @@ export function updateSettings(patch: Partial<Settings>): void {
   applyToDocument(current);
   listeners.forEach((fn) => fn(current));
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveDoc("settings", current).catch(() => {
-      /* reported on next save attempt */
-    });
-  }, 400);
+  saveTimer = setTimeout(flushSettings, 400);
+}
+
+/** Saves any pending change now (also used when the window is closed or hidden). */
+export function flushSettings(): void {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  saveDoc("settings", current).catch(() => {
+    /* reported on next save attempt */
+  });
+}
+
+/** True when a change is waiting to be saved. */
+export function hasPendingSettings(): boolean {
+  return saveTimer !== null;
 }
 
 export function resetSettings(): void {

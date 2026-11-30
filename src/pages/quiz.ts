@@ -7,6 +7,7 @@
 import { getProgress, recordAnswer, startPracticeTimer, updateProgress } from "../state/progress";
 import { h, replace, toast, type Page } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { extLink } from "../ui/links";
 import { morseGlyph, patternOf, playText, signalLamp, stopPlayback } from "../ui/morse";
 import { telegraphKey } from "../ui/telegraph-key";
 
@@ -409,7 +410,7 @@ export default function quizPage(): Page {
           { class: "cert-morse mono" },
           "-.-. --- -. --. .-. .- - ..- .-.. .- - .. --- -. ...",
         ),
-        h("p", { class: "small" }, "vsa.edu.in/software"),
+        h("p", { class: "small" }, extLink("vsa.edu.in/software")),
       ),
     );
   };

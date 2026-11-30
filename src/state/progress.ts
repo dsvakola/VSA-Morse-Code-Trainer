@@ -59,17 +59,48 @@ export function updateProgress(mutate: (p: Progress) => void): void {
   mutate(current);
   listeners.forEach((fn) => fn(current));
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveDoc("progress", current).catch(() => {
-      /* retried on the next change */
-    });
-  }, 500);
+  saveTimer = setTimeout(flushProgress, 500);
+}
+
+/** Saves any pending change now (also used when the window is closed or hidden). */
+export function flushProgress(): void {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  saveDoc("progress", current).catch(() => {
+    /* retried on the next change */
+  });
+}
+
+/** True when a change is waiting to be saved. */
+export function hasPendingProgress(): boolean {
+  return saveTimer !== null;
+}
+
+/** Accepts anything (an old file, a damaged backup) and returns usable progress. */
+export function sanitizeProgress(raw: unknown): Progress {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const base = structuredClone(EMPTY_PROGRESS);
+  const num = (v: unknown, fallback: number) =>
+    typeof v === "number" && Number.isFinite(v) ? v : fallback;
+  const obj = <T>(v: unknown, fallback: T): T =>
+    v && typeof v === "object" && !Array.isArray(v) ? (v as T) : fallback;
+  const arr = <T>(v: unknown, fallback: T[]): T[] => (Array.isArray(v) ? (v as T[]) : fallback);
+  return {
+    fundamentalsCompleted: arr<string>(r.fundamentalsCompleted, base.fundamentalsCompleted),
+    lessonsCompleted: arr<number>(r.lessonsCompleted, base.lessonsCompleted),
+    kochUnlocked: Math.max(2, Math.round(num(r.kochUnlocked, base.kochUnlocked))),
+    charStats: obj(r.charStats, base.charStats),
+    quizHistory: arr<QuizRecord>(r.quizHistory, base.quizHistory),
+    bestQuizLevel: num(r.bestQuizLevel, 0),
+    sendingBest: num(r.sendingBest, 0),
+    practiceSeconds: obj(r.practiceSeconds, base.practiceSeconds),
+    operatorName: typeof r.operatorName === "string" ? r.operatorName : "",
+  };
 }
 
 export async function initProgress(): Promise<void> {
   try {
-    const saved = await loadDoc<Partial<Progress>>("progress");
-    current = { ...structuredClone(EMPTY_PROGRESS), ...(saved ?? {}) };
+    current = sanitizeProgress(await loadDoc<Partial<Progress>>("progress"));
   } catch {
     current = structuredClone(EMPTY_PROGRESS);
   }

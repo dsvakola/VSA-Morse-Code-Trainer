@@ -16,6 +16,7 @@ import { audioPlayer } from "../audio/playback";
 import { getSettings } from "../state/settings";
 import { h, replace, type Page } from "../ui/dom";
 import { icon } from "../ui/icons";
+import { extLink } from "../ui/links";
 import { morseGlyph } from "../ui/morse";
 
 type TabId =
@@ -124,7 +125,7 @@ function printableChart(): HTMLElement {
       { class: "small muted" },
       "Timing: dit = 1 unit, dah = 3, gap inside a letter = 1, between letters = 3, between words = 7. One unit = 1200 ÷ WPM ms.",
     ),
-    h("p", { class: "small muted" }, "VSA Morse Code Trainer · vsa.edu.in/software"),
+    h("p", { class: "small muted" }, "VSA Morse Code Trainer · ", extLink("vsa.edu.in/software")),
   );
 }
 

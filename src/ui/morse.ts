@@ -89,6 +89,10 @@ export function playText(
         opts.lamp?.set(false);
         resolve();
       },
+      onStopped: () => {
+        opts.lamp?.set(false);
+        resolve();
+      },
     });
   });
 }

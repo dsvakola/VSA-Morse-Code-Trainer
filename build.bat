@@ -24,11 +24,14 @@ call pnpm tauri build
 if errorlevel 1 goto :fail
 
 echo.
-echo [3/4] Copying the portable EXE and the installer into the Release folder...
+echo [3/4] Copying the portable EXE (with version number) and the installer into the Release folder...
 if not exist "Release" mkdir "Release"
-copy /y "src-tauri\target\release\vsa-morse-code-trainer.exe" "Release\VSA Morse Code Trainer.exe" >nul
+echo Moving the files of earlier builds to the Recycle Bin...
+powershell -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; Get-ChildItem -LiteralPath 'Release' -File | ForEach-Object { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($_.FullName, 'OnlyErrorDialogs', 'SendToRecycleBin') }"
+for /f "delims=" %%V in ('powershell -NoProfile -Command "(Get-Content 'src-tauri\tauri.conf.json' -Raw | ConvertFrom-Json).version"') do set "APPVER=%%V"
+copy /y "src-tauri\target\release\vsa-morse-code-trainer.exe" "Release\VSA Morse Code Trainer_%APPVER%_x64-portable.exe" >nul
 if errorlevel 1 goto :fail
-copy /y "src-tauri\target\release\bundle\nsis\*.exe" "Release\" >nul
+copy /y "src-tauri\target\release\bundle\nsis\*_%APPVER%_x64-setup.exe" "Release\" >nul
 if errorlevel 1 goto :fail
 
 echo.

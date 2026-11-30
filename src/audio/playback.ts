@@ -8,6 +8,8 @@
  * - Supports frequency adjustment (300-1000 Hz, default 600 Hz).
  * - Mixes optional atmospheric QRM/QRN noise through the same master volume.
  * - Keeps the key-tapping sidetone on its own voice, so it never fights with playback.
+ * - Keeps the Windows audio device awake with an inaudible stream once the first sound has played,
+ *   so the end of a sequence (and the start of the next) is never clipped by device power saving.
  */
 
 import { MorseEvent } from "../engine/types";
@@ -23,10 +25,27 @@ export interface PlaybackOptions {
   onEventStart?: (event: MorseEvent, index: number) => void;
   onEventEnd?: (event: MorseEvent, index: number) => void;
   onFinished?: () => void;
+  /** Called when playback is cut short by stop() or replaced by another play. */
+  onStopped?: () => void;
 }
 
 const RAMP_SECONDS = 0.005; // 5 ms anti-click ramp
-const PRE_ROLL_SECONDS = 0.05; // 50 ms scheduling head-room
+const PRE_ROLL_SECONDS = 0.12; // silent lead-in: scheduling head-room and time for a sleeping device to wake
+const TAIL_SAFETY_SECONDS = 0.4; // extra margin after the device latency
+const KEEP_ALIVE_HZ = 20; // far below what speakers reproduce
+const KEEP_ALIVE_GAIN = 0.002; // about -54 dB: not digital silence, but not audible
+
+/**
+ * How long to keep the audio alive after the last scheduled sample, so the speakers can finish
+ * playing it: the output device lags the audio clock by its latency.
+ */
+export function tailSeconds(
+  outputLatency: number | undefined,
+  baseLatency: number | undefined,
+): number {
+  const latency = Math.max(outputLatency || 0, baseLatency || 0);
+  return (Number.isFinite(latency) ? latency : 0) + TAIL_SAFETY_SECONDS;
+}
 
 interface Voice {
   oscillator: OscillatorNode;
@@ -44,9 +63,13 @@ export class MorseAudioPlayer {
   private voice: Voice | null = null;
   private noiseGenerator: NoiseGenerator | null = null;
   private isPlaying = false;
+  private onStopped: (() => void) | null = null;
   private playbackToken = 0;
   private scheduledStopTimer: ReturnType<typeof setTimeout> | null = null;
   private visualTimers: Array<ReturnType<typeof setTimeout>> = [];
+
+  // Inaudible stream that stops Windows from putting the output device to sleep between sounds
+  private keepAlive: { oscillator: OscillatorNode; gain: GainNode } | null = null;
 
   // Sidetone voice (key tapping)
   private sidetone: Voice | null = null;
@@ -68,6 +91,29 @@ export class MorseAudioPlayer {
     }
 
     return this.audioCtx;
+  }
+
+  /**
+   * Starts (once) an inaudible, constant stream so the audio device never idles. Without it,
+   * Windows can power the device down as soon as a sequence ends and drop the last few
+   * milliseconds still waiting in its buffer.
+   */
+  private startKeepAlive(ctx: AudioContext): void {
+    if (this.keepAlive) return;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(KEEP_ALIVE_GAIN, ctx.currentTime);
+    gain.connect(ctx.destination);
+    const oscillator = ctx.createOscillator();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(KEEP_ALIVE_HZ, ctx.currentTime);
+    oscillator.connect(gain);
+    oscillator.start();
+    this.keepAlive = { oscillator, gain };
+  }
+
+  /** True while the inaudible keep-alive stream is running. */
+  public isKeepAliveRunning(): boolean {
+    return this.keepAlive !== null;
   }
 
   /** Builds oscillator -> envelope gain -> master gain -> speakers. The envelope starts silent. */
@@ -120,9 +166,15 @@ export class MorseAudioPlayer {
     const token = ++this.playbackToken;
 
     const ctx = await this.ensureAudioContext();
-    if (token !== this.playbackToken) return; // stop() or another play happened meanwhile
+    if (token !== this.playbackToken) {
+      // stop() or another play happened meanwhile
+      options.onStopped?.();
+      return;
+    }
 
+    this.startKeepAlive(ctx);
     this.isPlaying = true;
+    this.onStopped = options.onStopped ?? null;
     const voice = this.createVoice(
       ctx,
       clampPitch(options.pitchHz),
@@ -197,11 +249,14 @@ export class MorseAudioPlayer {
         this.scheduleSequence(ctx, voice, events, options, nextStart, token);
       }, wakeMs);
     } else {
+      // Wait for the device latency too, otherwise the last character is cut off.
+      const tailMs = tailSeconds(ctx.outputLatency, ctx.baseLatency) * 1000;
       this.scheduledStopTimer = setTimeout(() => {
         if (token !== this.playbackToken) return;
+        this.onStopped = null; // finished normally, not cut short
         this.stop();
         options.onFinished?.();
-      }, endDelayMs);
+      }, endDelayMs + tailMs);
     }
   }
 
@@ -211,6 +266,10 @@ export class MorseAudioPlayer {
   public stop(): void {
     this.playbackToken++;
     this.isPlaying = false;
+
+    const stopped = this.onStopped;
+    this.onStopped = null;
+    stopped?.();
 
     if (this.scheduledStopTimer) {
       clearTimeout(this.scheduledStopTimer);

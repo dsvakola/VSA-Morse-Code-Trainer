@@ -1,7 +1,7 @@
 {
   "name": "vsa-morse-code-trainer",
   "private": true,
-  "version": "0.7.2",
+  "version": "0.7.7",
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
@@ -28,6 +28,7 @@
     "@types/node": "^24.10.1",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
+    "jsdom": "^31.0.1",
     "only-allow": "^1.2.2",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",

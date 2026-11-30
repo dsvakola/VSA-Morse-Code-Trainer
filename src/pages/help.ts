@@ -43,6 +43,14 @@ const FAQ: Array<[string, string]> = [
     "A character speed of 20 WPM with a Farnsworth speed of 10 WPM is a good start. Raise the Farnsworth speed as you improve.",
   ],
   [
+    "Do I type spaces between the letters or groups?",
+    "No. Type only the letters you hear. Spaces are ignored when your copy is checked, and a missed letter does not spoil the ones after it.",
+  ],
+  [
+    "Why do the beeps start one second after I press Play?",
+    "That second lets you move your hand from the mouse to the keyboard. Your cursor is already in the answer box, so just start typing when the beeps begin. Esc cancels.",
+  ],
+  [
     "Where is my progress kept?",
     "Only on this computer, in the app's own data folder. Use Settings → Save a backup to copy it to another computer.",
   ],
@@ -86,6 +94,15 @@ export default function helpPage(): Page {
           ["Space (changeable)", "Straight key in the Sending Key room"],
           ["Left Ctrl or [", "Dit paddle (iambic mode)"],
           ["Right Ctrl or ]", "Dah paddle (iambic mode)"],
+          [
+            "Ctrl + Space",
+            "Play the Morse (or stop it) in Lessons, Koch and Drills from anywhere on the page, with no click needed first. Your cursor moves into the answer box. After Check, it clears the old answer and plays a new sequence",
+          ],
+          ["Esc", "Stop the Morse that is playing, or cancel it during the one-second pause"],
+          [
+            "Alt + R",
+            "After Check: hear the same sequence again with an empty answer box (practice, not scored)",
+          ],
           ["Enter", "Check your copy, then go to the next round"],
           ["Shift + Enter", "New line in an answer box"],
         ].map(([k, v]) => h("tr", null, h("td", null, h("kbd", null, k)), h("td", null, v))),

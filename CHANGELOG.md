@@ -5,6 +5,77 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.7] - 2026-11-30
+
+### Changed
+
+- **Ctrl + Space, Esc and Alt + R now work anywhere on the page** in Lessons, Koch and Drills, with no click needed first. Before, they only worked once the answer box had the cursor, so the first Play of a session had to be a mouse click. Ctrl + Space now starts the sequence from wherever the cursor is, and moves the cursor into the answer box. Typing in other text fields is never taken as a shortcut, and a button that has the cursor does not also "click" when Space is released. Suggested by Albert Hefner.
+- Help: the keyboard table describes the new behaviour.
+
+## [0.7.6] - 2026-11-29
+
+### Added
+
+- **Contributors** card in the About box: Albert Hefner, for analytical testing of the Koch Ear Trainer.
+- **Every address is now a clickable link**: the Related resources in About, the website address on the Reference page and on the certificate. A click opens it in your own browser or mail program. The ITU address was added to the app's small list of allowed web addresses.
+
+### Changed
+
+- The version number was removed from the left pane. It is shown in the status bar at the bottom right and in the About box.
+- `build.bat` now sends the files of earlier builds in the Release folder to the Recycle Bin before it copies the new ones, so only the newest build stays there (and nothing is lost for good).
+
+## [0.7.5] - 2026-11-29
+
+### Added
+
+- **Status bar** along the bottom of the window. The left side tells you what is happening and what to press next (get ready, playing, stopped, finished, checked, replaying). The right side shows "Developed by: Vidyasagar Academy | Version". It replaces the message line that sat under the Play button.
+- **Get-ready pause:** after Play, Replay or Ctrl + Space the beeps start one second later, so you can move your hand from the mouse to the keyboard. Esc during that second cancels the start.
+- The answer box now **glows brass** with a blinking cursor whenever it is ready for typing.
+- Help: new answers about typing spaces (not needed) and about the one-second pause.
+
+### Changed
+
+- `build.bat` now also puts the version number in the portable file name: `VSA Morse Code Trainer_<version>_x64-portable.exe`.
+
+### Contributors
+
+- **Albert Hefner** — careful, analytical testing of the Koch Ear Trainer. He found that the cut-off last character came from Windows putting the sound device to sleep, and suggested the Replay button, clearing the answer when Play is pressed, and the Stop button with the Esc and Ctrl + Space keys.
+
+## [0.7.4] - 2026-11-29
+
+Thanks to tester Albert Hefner for the careful testing and ideas behind this version.
+
+### Fixed
+
+- The last character of a played sequence could still be cut off on some PCs, because Windows put the sound device to sleep the moment playback ended. The app now keeps an inaudible background stream running (after the first sound), adds a longer safety tail after the last tone and a short silent lead-in before the first one. This replaces the old workaround of keeping the Windows Sound settings open.
+
+### Changed
+
+- Lessons, Koch and Drills: pressing **Play** (or **Ctrl + Space**) after you have checked an answer now clears the old answer and plays a new sequence, exactly like **Next**.
+- A status line under the Play button now tells you what is happening and what to press next (playing, stopped, finished, checked, replaying).
+
+### Added
+
+- **Replay** button (and **Alt + R**) after Check: hears the same sequence again with an empty answer box and the cursor ready. A replay is practice only and is not scored again, so it cannot change your statistics or unlock a character twice.
+- Tests for the keep-alive stream, the longer tail, Play after Check, Replay, Stop, Esc and Alt + R.
+
+## [0.7.3] - 2026-11-28
+
+### Fixed
+
+- The last character of a played sequence was sometimes cut off. Playback now waits for the sound card's output delay (plus a short safety margin) before it stops.
+- Stopping playback now always ends the waiting code properly, so the Play button and the signal lamp can never stay stuck.
+- Settings and progress changed in the last moments before closing the app are now saved at once instead of being lost.
+- Damaged or old progress files are repaired on loading instead of breaking the rooms.
+
+### Changed
+
+- Lessons, Koch and Drills: the cursor moves to the answer box as soon as Play is pressed. **Ctrl + Space** plays (or stops) from inside the answer box, the Play button becomes a **Stop** button while playing, and **Esc** stops the sound while keeping the cursor in the box. The Help page lists the new keys.
+
+### Added
+
+- Tests for the playback end delay, stop handling, progress and settings repair, and answer checking.
+
 ## [0.7.2] - 2026-11-18
 
 ### Added

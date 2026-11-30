@@ -5,9 +5,17 @@
 import "./styles/main.css";
 import { audioPlayer } from "./audio/playback";
 import { ROUTES, currentPath, type Route } from "./router";
-import { getSettings, initSettings, subscribeSettings } from "./state/settings";
 import {
+  flushSettings,
+  getSettings,
+  hasPendingSettings,
+  initSettings,
+  subscribeSettings,
+} from "./state/settings";
+import {
+  flushProgress,
   getProgress,
+  hasPendingProgress,
   initProgress,
   minutesToday,
   streakDays,
@@ -15,6 +23,7 @@ import {
 } from "./state/progress";
 import { h, replace, type Page } from "./ui/dom";
 import { icon } from "./ui/icons";
+import { buildStatusBar, setStatus } from "./ui/status-bar";
 import { telegraphKey } from "./ui/telegraph-key";
 
 const GROUPS: Array<{ id: Route["group"]; label: string }> = [
@@ -58,7 +67,6 @@ function buildSidebar(): HTMLElement {
       ),
     ),
     nav,
-    h("div", { class: "sidebar-foot" }, `Version ${__APP_VERSION__}`),
   );
 }
 
@@ -107,6 +115,7 @@ async function showRoute(
   const route = ROUTES.find((r) => r.path === path) ?? ROUTES[0];
 
   audioPlayer.stop();
+  setStatus("");
   activePage?.dispose?.();
   activePage = null;
 
@@ -137,9 +146,25 @@ async function start(): Promise<void> {
   if (!app) return;
   replace(
     app,
-    h("div", { class: "station" }, sidebar, h("div", { class: "desk" }, top.el, main)),
+    h(
+      "div",
+      { class: "station" },
+      sidebar,
+      h("div", { class: "desk" }, top.el, main),
+      buildStatusBar(__APP_VERSION__),
+    ),
     h("div", { id: "toast-host", class: "toast-host", "aria-live": "polite" }),
   );
+
+  // Save a change made in the last moments before the window is closed or hidden.
+  const flushPending = () => {
+    if (hasPendingProgress()) flushProgress();
+    if (hasPendingSettings()) flushSettings();
+  };
+  window.addEventListener("pagehide", flushPending);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPending();
+  });
 
   window.addEventListener("hashchange", () => void showRoute(main, sidebar, top.setTitle));
   await showRoute(main, sidebar, top.setTitle);
