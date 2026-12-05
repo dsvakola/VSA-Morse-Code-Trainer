@@ -12,7 +12,7 @@ It was written by a licensed radio amateur as a gift to the ham community: to he
 
 The look and feel follow an old telegraph office: a polished brass straight key on a mahogany base, aged telegram paper and brass nameplates.
 
-> **Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9nbp8jk9jp5m).** Version 0.7.2. Free for everyone, with no ads and no accounts.
+> **Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9nbp8jk9jp5m).** Version 0.7.8. Free for everyone, with no ads and no accounts.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="800" alt="Home screen">
@@ -33,7 +33,7 @@ The look and feel follow an old telegraph office: a polished brass straight key 
 
 - **Reference library** — ITU-R M.1677 letters, numerals, punctuation, prosigns, Q-codes and abbreviations, each with an audible rhythm preview, plus a printable chart.
 - **Fundamentals course** — ten illustrated chapters: the 1-3-7 timing rule, the standard word "PARIS", Farnsworth spacing, prosigns, operating etiquette and telegraph history, with chapter quizzes.
-- **Koch-method ear trainer** — characters at full speed (default 20 WPM) with Farnsworth spacing, a 36-character mastery grid and automatic unlocking at 90% accuracy.
+- **Koch-method ear trainer** — characters at full speed (default 20 WPM) with Farnsworth spacing, a 36-character mastery grid and automatic unlocking at 90% accuracy. A one-second get-ready pause before the beeps, and a **Replay** button to hear the same sequence again (practice only, not scored twice).
 - **Sending practice** — straight key and iambic paddle on the keyboard, live sidetone, timing analysis, dash-to-dot ratio scoring and coaching tips.
 - **Listening drills** — random groups, words, call-signs, numbers and simulated radio contacts (QSOs).
 - **Quizzes and certificate** — levels from four letters up to the full alphabet, several question formats, and a printable completion certificate.
@@ -42,7 +42,29 @@ The look and feel follow an old telegraph office: a polished brass straight key 
 - **Binary translator** — text to 8-bit binary and back, for comparing two classic encodings.
 - **Teacher's desk** — offline class roster, CSV export and printable practice sheets with an answer key.
 - **Ham community** — hand-picked links to CW classes, practice sites, clubs, national societies and forums, opened in your browser.
+- **Status bar** — tells you what is happening and what to press next, with the version shown at the bottom right.
 - **Offline and private** — no internet connection, no accounts, no tracking. See the [Privacy Policy](privacy-policy.md).
+
+---
+
+## Keyboard shortcuts
+
+These work anywhere on the page in Lessons, Koch and Drills, with no click needed first.
+
+| Keys         | Action                                                        |
+| ------------ | ------------------------------------------------------------- |
+| Ctrl + Space | Play (or stop) and move the cursor into the answer box         |
+| Esc          | Stop the sound, or cancel the one-second get-ready pause       |
+| Alt + R      | Replay the same sequence after Check                           |
+
+---
+
+## What's new in 0.7.8
+
+- **Fixed:** Ctrl + Space, Esc and Alt + R were ignored in the installed app. They now work every time.
+- **Since 0.7.2:** the last character of a sequence is no longer cut off; Replay button; one-second get-ready pause; glowing answer box; status bar; every web and e-mail address is a clickable link; a Contributors card in About; and `build.bat` keeps only the newest build in `Release` (older files go to the Recycle Bin).
+
+See [CHANGELOG.md](CHANGELOG.md) for every version.
 
 ---
 
@@ -101,6 +123,10 @@ Learning Morse is more fun with other operators. Good places to start:
 ## Related resources
 
 - **ITU-R M.1677 Recommendation:** <https://www.itu.int/rec/R-REC-M.1677/en>
+
+## Contributors
+
+- **Albert Hefner** — careful, analytical testing of the Koch Ear Trainer, which led to the sound fix, the Replay button and the keyboard shortcuts.
 
 ## Contributing
 
