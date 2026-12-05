@@ -24,12 +24,18 @@ export interface CopyExercise {
 }
 
 interface ShortcutTarget {
-  el: HTMLElement;
   answer: HTMLTextAreaElement;
   handle: (e: KeyboardEvent) => boolean;
 }
 
-const shortcutTargets: Array<WeakRef<ShortcutTarget>> = [];
+/**
+ * Only the exercise's own element is held weakly. Its shortcut data lives in a WeakMap keyed by
+ * that element, so the data stays alive exactly as long as the exercise is on screen. (Holding
+ * the data object itself through a WeakRef lets the garbage collector drop it at once, which
+ * silently disabled every shortcut in the installed app.)
+ */
+const shortcutTargets: Array<WeakRef<HTMLElement>> = [];
+const shortcutData = new WeakMap<HTMLElement, ShortcutTarget>();
 let shortcutsInstalled = false;
 
 /** Keys typed into other text fields (search boxes, numbers) are never taken as shortcuts. */
@@ -50,17 +56,19 @@ function registerShortcuts(
   answer: HTMLTextAreaElement,
   handle: (e: KeyboardEvent) => boolean,
 ): void {
-  shortcutTargets.push(new WeakRef({ el, answer, handle }));
+  shortcutData.set(el, { answer, handle });
+  shortcutTargets.push(new WeakRef(el));
   if (shortcutsInstalled) return;
   shortcutsInstalled = true;
   document.addEventListener("keydown", (e) => {
     for (let i = shortcutTargets.length - 1; i >= 0; i--) {
-      const target = shortcutTargets[i].deref();
-      if (!target) {
+      const owner = shortcutTargets[i].deref();
+      const target = owner && shortcutData.get(owner);
+      if (!owner || !target) {
         shortcutTargets.splice(i, 1);
         continue;
       }
-      if (!target.el.isConnected || typingElsewhere(e, target.answer)) continue;
+      if (!owner.isConnected || typingElsewhere(e, target.answer)) continue;
       if (target.handle(e)) {
         // A button that has the cursor must not also "click" when the Space key comes up.
         const swallowKeyUp = (up: KeyboardEvent) => {

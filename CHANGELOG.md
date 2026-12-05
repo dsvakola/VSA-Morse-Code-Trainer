@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.8] - 2026-12-05
+
+### Fixed
+
+- **Ctrl + Space, Esc and Alt + R did nothing in the installed app.** The list of exercises that listen for these keys was being cleared by the system's memory clean-up a moment after the page opened, so the keys were ignored everywhere, even with the cursor in the answer box. The list is now kept for as long as the exercise is on screen. Reported by Albert Hefner.
+
 ## [0.7.7] - 2026-11-30
 
 ### Changed
