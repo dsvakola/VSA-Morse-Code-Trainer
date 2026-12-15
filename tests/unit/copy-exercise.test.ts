@@ -26,13 +26,14 @@ vi.mock("../../src/state/progress", () => ({
 import { GET_READY_MS, copyExercise } from "../../src/ui/copy-exercise";
 import { getStatus } from "../../src/ui/status-bar";
 
-function setup(withNext = true) {
+function setup(withNext = true, passPct?: () => number) {
   const rounds = ["AAA", "BBB", "CCC"];
   let n = 0;
   const onChecked = vi.fn();
   const ex: ReturnType<typeof copyExercise> = copyExercise({
     recordStats: true,
     onChecked,
+    passPct,
     onNext: withNext ? () => ex.load(rounds[++n % rounds.length]) : undefined,
   });
   ex.load(rounds[0]);
@@ -96,6 +97,24 @@ describe("copyExercise", () => {
     t.btn("Stop").click();
     vi.advanceTimersByTime(5000);
     expect(played).toEqual([]);
+  });
+
+  it("the result turns green at the pass mark given (80%), not only above 90%", () => {
+    const t = setup(true, () => 80);
+    t.answer.value = "aax"; // 2 of 3 = 67%: below 80
+    t.btn("Check").click();
+    expect(t.ex.el.querySelector(".feedback")?.classList.contains("ok")).toBe(false);
+    const u = setup(true, () => 60);
+    u.answer.value = "aax"; // 67% is at or above 60
+    u.btn("Check").click();
+    expect(u.ex.el.querySelector(".feedback")?.classList.contains("ok")).toBe(true);
+  });
+
+  it("without a pass mark the result turns green at 90%", () => {
+    const t = setup();
+    t.answer.value = "aaa";
+    t.btn("Check").click();
+    expect(t.ex.el.querySelector(".feedback")?.classList.contains("ok")).toBe(true);
   });
 
   it("Play after Check clears the old answer and plays a NEW sequence", () => {

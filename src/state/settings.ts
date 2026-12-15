@@ -18,6 +18,7 @@ export interface Settings {
   dailyGoalMinutes: number;
   unlockAccuracyPct: number;
   kochUnlockPct: number;
+  lessonGroups: number; // five-character groups in a Guided Lessons round
   reducedMotion: boolean;
 }
 
@@ -33,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoalMinutes: 15,
   unlockAccuracyPct: 80,
   kochUnlockPct: 90,
+  lessonGroups: 3,
   reducedMotion: false,
 };
 
@@ -61,6 +63,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     dailyGoalMinutes: clamp(r.dailyGoalMinutes, 5, 120, d.dailyGoalMinutes),
     unlockAccuracyPct: clamp(r.unlockAccuracyPct, 50, 100, d.unlockAccuracyPct),
     kochUnlockPct: clamp(r.kochUnlockPct, 50, 100, d.kochUnlockPct),
+    lessonGroups: Math.round(clamp(r.lessonGroups, 1, 10, d.lessonGroups)),
     reducedMotion: r.reducedMotion === true,
   };
 }

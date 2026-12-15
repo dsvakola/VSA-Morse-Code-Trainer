@@ -5,13 +5,14 @@
 
 import { LESSONS, type Lesson } from "../content/lessons";
 import { getProgress, startPracticeTimer, updateProgress } from "../state/progress";
-import { getSettings } from "../state/settings";
+import { getSettings, updateSettings } from "../state/settings";
 import { copyExercise } from "../ui/copy-exercise";
-import { h, replace, toast, type Page } from "../ui/dom";
+import { h, replace, slider, toast, type Page } from "../ui/dom";
 import { icon } from "../ui/icons";
 import { morseGlyph, patternOf, playText, signalLamp, stopPlayback } from "../ui/morse";
 
-const ROUND_LENGTH = 15;
+/** Characters in one group, as on a real practice sheet. */
+const GROUP_SIZE = 5;
 
 function roundText(lesson: Lesson): string {
   if (lesson.items?.length) {
@@ -20,13 +21,13 @@ function roundText(lesson: Lesson): string {
   }
   // New characters appear about half the time so they get extra practice.
   const out: string[] = [];
-  for (let i = 0; i < ROUND_LENGTH; i++) {
+  for (let i = 0; i < getSettings().lessonGroups * GROUP_SIZE; i++) {
     const pool = Math.random() < 0.5 ? lesson.newChars : lesson.practiceSet;
     out.push(pool[Math.floor(Math.random() * pool.length)]);
   }
   // Groups of five, like a real practice sheet.
   const groups: string[] = [];
-  for (let i = 0; i < out.length; i += 5) groups.push(out.slice(i, i + 5).join(""));
+  for (let i = 0; i < out.length; i += GROUP_SIZE) groups.push(out.slice(i, i + GROUP_SIZE).join(""));
   return groups.join(" ");
 }
 
@@ -43,6 +44,7 @@ export default function lessonsPage(): Page {
 
   const exercise = copyExercise({
     recordStats: true,
+    passPct: () => getSettings().unlockAccuracyPct,
     onChecked: (r) => {
       if (!current) return;
       const pass = getSettings().unlockAccuracyPct;
@@ -177,6 +179,16 @@ export default function lessonsPage(): Page {
             ),
           ),
       h("h3", null, "Copy practice"),
+      slider({
+        label: "Groups per round",
+        min: 1,
+        max: 10,
+        value: getSettings().lessonGroups,
+        onInput: (v) => {
+          updateSettings({ lessonGroups: v });
+          exercise.load(roundText(l));
+        },
+      }),
       exercise.el,
     );
   };

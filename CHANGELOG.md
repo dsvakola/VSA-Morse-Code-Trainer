@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.9] - 2026-12-15
+
+### Added
+
+- **Groups per round in Guided Lessons.** A slider above the copy practice sets 1 to 10 five-character groups per round (it was fixed at 3). The choice is remembered. Asked by Albert Hefner.
+
+### Fixed
+
+- **The score turned green at a different mark than the one that passes a lesson.** In Guided Lessons the result is now green at the lesson pass mark (80% by default, as set in Settings), and in the Koch trainer at the Koch unlock mark (90% by default). Reported by Albert Hefner.
+
 ## [0.7.8] - 2026-12-05
 
 ### Fixed

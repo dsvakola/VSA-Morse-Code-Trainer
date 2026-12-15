@@ -39,6 +39,16 @@ describe("sanitizeSettings", () => {
   });
 });
 
+describe("lessonGroups setting", () => {
+  it("defaults to 3 and is kept within 1 to 10", () => {
+    expect(sanitizeSettings({}).lessonGroups).toBe(3);
+    expect(sanitizeSettings({ lessonGroups: 0 }).lessonGroups).toBe(1);
+    expect(sanitizeSettings({ lessonGroups: 99 }).lessonGroups).toBe(10);
+    expect(sanitizeSettings({ lessonGroups: 6.4 }).lessonGroups).toBe(6);
+    expect(sanitizeSettings({ lessonGroups: "x" }).lessonGroups).toBe(3);
+  });
+});
+
 describe("streakDays", () => {
   it("counts consecutive practised days", () => {
     const today = new Date(2026, 10, 28);

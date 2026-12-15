@@ -12,7 +12,7 @@ It was written by a licensed radio amateur as a gift to the ham community: to he
 
 The look and feel follow an old telegraph office: a polished brass straight key on a mahogany base, aged telegram paper and brass nameplates.
 
-> **Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9nbp8jk9jp5m).** Version 0.7.8. Free for everyone, with no ads and no accounts.
+> **Get it free from the [Microsoft Store](https://apps.microsoft.com/detail/9nbp8jk9jp5m).** Version 0.7.9. Free for everyone, with no ads and no accounts.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="800" alt="Home screen">
@@ -59,7 +59,12 @@ These work anywhere on the page in Lessons, Koch and Drills, with no click neede
 
 ---
 
-## What's new in 0.7.8
+## What's new in 0.7.9
+
+- **New:** choose how many groups a Guided Lessons round has (1 to 10, was fixed at 3).
+- **Fixed:** the score now turns green at the same mark that passes the lesson (80% by default).
+
+## Earlier: 0.7.8
 
 - **Fixed:** Ctrl + Space, Esc and Alt + R were ignored in the installed app. They now work every time.
 - **Since 0.7.2:** the last character of a sequence is no longer cut off; Replay button; one-second get-ready pause; glowing answer box; status bar; every web and e-mail address is a clickable link; a Contributors card in About; and `build.bat` keeps only the newest build in `Release` (older files go to the Recycle Bin).

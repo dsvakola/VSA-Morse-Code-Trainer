@@ -95,6 +95,8 @@ export function copyExercise(opts: {
   recordStats?: boolean;
   /** Offer "Next" after checking. */
   onNext?: () => void;
+  /** Score (percent) at which the result turns green. Read at every check. Default 90. */
+  passPct?: () => number;
 }): CopyExercise {
   let sent = "";
   let checked = false;
@@ -217,7 +219,7 @@ export function copyExercise(opts: {
       result,
       h(
         "div",
-        { class: `feedback ${pct >= 90 ? "ok" : "bad"}` },
+        { class: `feedback ${pct >= (opts.passPct?.() ?? 90) ? "ok" : "bad"}` },
         `${r.correct} of ${r.total} correct (${pct}%).`,
       ),
       h(

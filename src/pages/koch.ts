@@ -42,6 +42,7 @@ export default function kochPage(): Page {
 
   const exercise = copyExercise({
     recordStats: true,
+    passPct: () => getSettings().kochUnlockPct,
     onChecked: (r) => {
       const count = getProgress().kochUnlocked;
       if (shouldUnlockNextCharacter(r.pct, count, getSettings().kochUnlockPct)) {
