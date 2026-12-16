@@ -149,6 +149,44 @@ describe("copyExercise", () => {
     expect(played).toEqual(["AAA"]);
   });
 
+  it("Play after a finished but unchecked sequence clears the box and starts a NEW sequence", async () => {
+    const t = setup();
+    t.btn("Play").click();
+    ready();
+    t.answer.value = "aaa";
+    finishPlayback?.();
+    await Promise.resolve();
+    press(t.answer, { ctrlKey: true, code: "Space", key: " " });
+    ready();
+    expect(t.answer.value).toBe("");
+    expect(played).toEqual(["AAA", "BBB"]);
+  });
+
+  it("Play after stopping in the middle (unchecked) starts a NEW sequence on an empty box", () => {
+    const t = setup();
+    t.btn("Play").click();
+    ready();
+    t.answer.value = "aa";
+    press(t.answer, { ctrlKey: true, code: "Space", key: " " }); // stops
+    expect(t.status()).toMatch(/Stopped/);
+    press(t.answer, { ctrlKey: true, code: "Space", key: " " }); // starts again
+    ready();
+    expect(t.answer.value).toBe("");
+    expect(played).toEqual(["AAA", "BBB"]);
+  });
+
+  it("without a Next action, Play on an unchecked sequence clears the box and repeats it", () => {
+    const t = setup(false);
+    t.btn("Play").click();
+    ready();
+    t.answer.value = "aa";
+    t.btn("Stop").click();
+    t.btn("Play").click();
+    ready();
+    expect(t.answer.value).toBe("");
+    expect(played).toEqual(["AAA", "AAA"]);
+  });
+
   it("Play twice stops the playback and says so", () => {
     const t = setup();
     t.btn("Play").click();

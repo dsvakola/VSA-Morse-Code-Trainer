@@ -100,6 +100,8 @@ export function copyExercise(opts: {
 }): CopyExercise {
   let sent = "";
   let checked = false;
+  /** True once the current sequence has been started (played, stopped or finished). */
+  let started = false;
   /** True after "Replay": the same sequence is being copied again, so it is not scored twice. */
   let replayed = false;
   const lamp = signalLamp();
@@ -158,6 +160,7 @@ export function copyExercise(opts: {
   const play = (lead = "") => {
     if (!sent) return;
     answer.focus(); // ready to type the moment the sound starts
+    started = true;
     const id = ++runId;
     showPlaying(true);
     say(`${lead}Get ready: the beeps start in 1 second. Hands on the keyboard. Esc cancels.`);
@@ -175,9 +178,9 @@ export function copyExercise(opts: {
   };
 
   /**
-   * Play button and Ctrl+Space: start, or stop if already playing. If the last answer was already
-   * checked, this first does what Next does (clears the box, loads a new sequence), so an old
-   * answer is never left behind.
+   * Play button and Ctrl+Space: start, or stop if already playing. If the current sequence was
+   * already started (checked or not), this first does what Next does (clears the box, loads a new
+   * sequence), so an old answer is never left behind. Replay is the way to hear the same one again.
    */
   const togglePlay = () => {
     if (playing) {
@@ -186,10 +189,16 @@ export function copyExercise(opts: {
       say("Stopped. Press Play to start again.");
       return;
     }
-    if (checked && opts.onNext) {
-      opts.onNext();
+    if (started && opts.onNext) {
+      opts.onNext(); // loads a new sequence, which clears the box and the old result
       play("Previous answer cleared, new sequence. ");
       return;
+    }
+    if (started) {
+      // No "Next" here: same sequence, but never on top of the old typing.
+      answer.value = "";
+      replace(result);
+      checked = false;
     }
     play();
   };
@@ -210,6 +219,7 @@ export function copyExercise(opts: {
   const check = () => {
     if (checked || !sent) return;
     checked = true;
+    started = true;
     stop();
     const r = compareCopy(sent, answer.value);
     const pct = r.total ? Math.round((r.correct / r.total) * 100) : 0;
@@ -321,6 +331,7 @@ export function copyExercise(opts: {
       stop();
       sent = text;
       checked = false;
+      started = false;
       replayed = false;
       answer.value = "";
       replace(result);
