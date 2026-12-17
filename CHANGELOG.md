@@ -5,10 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.8.0] - 2026-12-16
+## [0.8.0] - 2026-12-17
 
 ### Fixed
 
+- **The practice time at the top right counted every minute the app was open.** It now counts only while you practise: while a sequence plays, and while you type, click or scroll. After two minutes with no activity the count stops, and it starts again with your next key or click. Suggested by Albert Hefner.
+- **A slip of the finger could throw you out of a lesson.** The window still obeyed web-browser keys: Ctrl + R and F5 reloaded the page (Ctrl + R sits next to Alt + R, Replay), which sent a learner back to the lessons list, and Alt + Left / Alt + Right or the mouse side buttons went back and forward between rooms. These keys are now switched off.
 - **Play and Ctrl + Space repeated the old sequence and kept the old typing if Check had not been pressed.** Play, Stop-then-Play and Ctrl + Space now always start a NEW sequence with an empty answer box, whether or not the last one was checked. Replay (Alt + R, after Check) is the way to hear the same sequence again. Reported by Albert Hefner.
 
 ## [0.7.9] - 2026-12-15

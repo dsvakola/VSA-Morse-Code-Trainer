@@ -151,15 +151,49 @@ export function recordAnswer(char: string, correct: boolean): void {
   });
 }
 
+/** Practice time stops counting after this long without a key, click or sequence. */
+export const PRACTICE_IDLE_MS = 2 * 60_000;
+
+let lastActivity = 0;
+
+/** Marks the learner as active (a key, a click, scrolling, or a sequence being played). */
+export function noteActivity(): void {
+  lastActivity = Date.now();
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", noteActivity, true);
+  document.addEventListener("keydown", noteActivity, true);
+  document.addEventListener("wheel", noteActivity, { capture: true, passive: true });
+}
+
 /**
- * Starts a practice timer for a room. Counts only while the window is visible.
- * Returns a stop function that saves the time.
+ * Seconds of practice between `last` and `now`: only the part while the window is visible and
+ * the learner was active within PRACTICE_IDLE_MS. Pure, so it can be tested.
+ */
+export function activeSeconds(
+  last: number,
+  now: number,
+  lastActivityAt: number,
+  visible: boolean,
+): number {
+  if (!visible || lastActivityAt <= 0) return 0;
+  const end = Math.min(now, lastActivityAt + PRACTICE_IDLE_MS);
+  return end > last ? Math.round((end - last) / 1000) : 0;
+}
+
+/**
+ * Starts a practice timer for a room. Counts only while the window is visible and the learner
+ * is active (inactive for more than two minutes stops the count). Returns a stop function that
+ * saves the time.
  */
 export function startPracticeTimer(): () => void {
   let last = Date.now();
   const tick = () => {
     const now = Date.now();
-    if (document.visibilityState === "visible") addPracticeSeconds(Math.round((now - last) / 1000));
+    const visible = document.visibilityState === "visible";
+    const secs = activeSeconds(last, now, lastActivity, visible);
+    if (secs > 0) addPracticeSeconds(secs);
     last = now;
   };
   const id = setInterval(tick, 30_000);

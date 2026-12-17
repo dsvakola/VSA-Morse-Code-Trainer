@@ -51,11 +51,11 @@ The look and feel follow an old telegraph office: a polished brass straight key 
 
 These work anywhere on the page in Lessons, Koch and Drills, with no click needed first.
 
-| Keys         | Action                                                        |
-| ------------ | ------------------------------------------------------------- |
-| Ctrl + Space | Play (or stop) and move the cursor into the answer box         |
-| Esc          | Stop the sound, or cancel the one-second get-ready pause       |
-| Alt + R      | Replay the same sequence after Check                           |
+| Keys         | Action                                                   |
+| ------------ | -------------------------------------------------------- |
+| Ctrl + Space | Play (or stop) and move the cursor into the answer box   |
+| Esc          | Stop the sound, or cancel the one-second get-ready pause |
+| Alt + R      | Replay the same sequence after Check                     |
 
 ---
 

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 // The state modules import the Tauri api; only their pure helpers are tested here.
-import { sanitizeProgress, streakDays, EMPTY_PROGRESS } from "../../src/state/progress";
+import {
+  activeSeconds,
+  PRACTICE_IDLE_MS,
+  sanitizeProgress,
+  streakDays,
+  EMPTY_PROGRESS,
+} from "../../src/state/progress";
 import { sanitizeSettings, DEFAULT_SETTINGS } from "../../src/state/settings";
 import { compareCopy } from "../../src/ui/copy-check";
 
@@ -66,5 +72,26 @@ describe("compareCopy", () => {
   });
   it("keeps prosigns together", () => {
     expect(compareCopy("A <AR>", "A <AR>").correct).toBe(2);
+  });
+});
+
+describe("activeSeconds (practice timer)", () => {
+  const t0 = 1_000_000;
+  it("counts nothing while the window is hidden", () => {
+    expect(activeSeconds(t0, t0 + 30_000, t0 + 10_000, false)).toBe(0);
+  });
+  it("counts nothing when the learner was never active", () => {
+    expect(activeSeconds(t0, t0 + 30_000, 0, true)).toBe(0);
+  });
+  it("counts the full interval while active", () => {
+    expect(activeSeconds(t0, t0 + 30_000, t0 + 25_000, true)).toBe(30);
+  });
+  it("stops counting after the idle limit, even mid-interval", () => {
+    const lastAct = t0;
+    const now = t0 + 10 * 60_000; // ten minutes later, no activity since
+    expect(activeSeconds(t0, now, lastAct, true)).toBe(PRACTICE_IDLE_MS / 1000);
+  });
+  it("counts nothing when the whole interval is after the idle limit", () => {
+    expect(activeSeconds(t0 + PRACTICE_IDLE_MS, t0 + PRACTICE_IDLE_MS + 30_000, t0, true)).toBe(0);
   });
 });

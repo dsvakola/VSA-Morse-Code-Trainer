@@ -3,7 +3,7 @@
  * they heard, and each character is marked right or wrong.
  */
 
-import { recordAnswer } from "../state/progress";
+import { noteActivity, recordAnswer } from "../state/progress";
 import { compareCopy } from "./copy-check";
 import { h, replace } from "./dom";
 import { icon } from "./icons";
@@ -161,6 +161,7 @@ export function copyExercise(opts: {
     if (!sent) return;
     answer.focus(); // ready to type the moment the sound starts
     started = true;
+    noteActivity(); // a sequence being played counts as practice time
     const id = ++runId;
     showPlaying(true);
     say(`${lead}Get ready: the beeps start in 1 second. Hands on the keyboard. Esc cancels.`);

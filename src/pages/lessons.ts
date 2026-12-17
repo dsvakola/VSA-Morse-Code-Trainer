@@ -27,7 +27,8 @@ function roundText(lesson: Lesson): string {
   }
   // Groups of five, like a real practice sheet.
   const groups: string[] = [];
-  for (let i = 0; i < out.length; i += GROUP_SIZE) groups.push(out.slice(i, i + GROUP_SIZE).join(""));
+  for (let i = 0; i < out.length; i += GROUP_SIZE)
+    groups.push(out.slice(i, i + GROUP_SIZE).join(""));
   return groups.join(" ");
 }
 

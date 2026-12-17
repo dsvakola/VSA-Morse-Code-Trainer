@@ -21,6 +21,7 @@ vi.mock("../../src/ui/morse", () => ({
 }));
 vi.mock("../../src/state/progress", () => ({
   recordAnswer: (...a: unknown[]) => recordAnswer(...a),
+  noteActivity: () => {},
 }));
 
 import { GET_READY_MS, copyExercise } from "../../src/ui/copy-exercise";

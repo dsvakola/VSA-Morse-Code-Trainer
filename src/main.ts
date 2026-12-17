@@ -23,6 +23,7 @@ import {
 } from "./state/progress";
 import { h, replace, type Page } from "./ui/dom";
 import { icon } from "./ui/icons";
+import { blockBrowserNavigation } from "./ui/browser-keys";
 import { buildStatusBar, setStatus } from "./ui/status-bar";
 import { telegraphKey } from "./ui/telegraph-key";
 
@@ -137,6 +138,7 @@ async function showRoute(
 }
 
 async function start(): Promise<void> {
+  blockBrowserNavigation();
   await Promise.all([initSettings(), initProgress()]);
 
   const sidebar = buildSidebar();
